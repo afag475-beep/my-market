@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010"><title>MY Market | بازارها</title>
+<style>
+:root{--bg:#101010;--panel:#1b1b1b;--panel2:#222;--gold:#c99a4a;--cream:#e9e2d5;--muted:#a9a39a;--line:#39342c;--green:#4bc18a;--red:#e36c6c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -20%,#49371e55,transparent 38%),var(--bg);color:var(--cream);font-family:Tahoma,Arial,sans-serif}
+.wrap{max-width:1240px;margin:auto;padding:28px 22px 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px}.mark{width:48px;height:48px;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font:700 19px Georgia,serif;letter-spacing:1px}.brand h1{font-size:21px;letter-spacing:2px;margin:0;color:#f0e5d1}.brand p{margin:5px 0 0;color:var(--muted);font-size:11px;letter-spacing:1px}
+.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.live{font-size:11px;color:var(--green);display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+button{border:1px solid var(--gold);background:transparent;color:var(--gold);padding:10px 15px;border-radius:3px;cursor:pointer;font:12px Tahoma}button:hover{background:#c99a4a18}
+.hero{display:flex;justify-content:space-between;align-items:end;margin:28px 0 18px;gap:12px}.hero h2{font-size:18px;font-weight:500;margin:0}.hero p{font-size:11px;color:var(--muted);margin:7px 0 0}.stamp{font-size:11px;color:var(--muted);text-align:left;line-height:1.9}
+.section{margin:26px 0 12px;color:var(--gold);font-size:12px;letter-spacing:1px;display:flex;align-items:center;gap:12px}.section:after{content:"";height:1px;background:var(--line);flex:1}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#22201d,#191919);border:1px solid var(--line);padding:17px 17px 14px;min-height:145px;position:relative;overflow:hidden}.card:before{content:"";position:absolute;top:0;right:0;width:38px;height:1px;background:var(--gold)}.card .name{font-size:12px;color:#d8cbb6}.symbol{font:10px Arial;color:#81796d;direction:ltr;text-align:right;margin-top:5px}.price{font:600 23px Arial,Tahoma;color:#f4eee4;direction:ltr;text-align:right;margin:17px 0 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.price.small{font-size:19px}.unit{font-size:10px;color:var(--muted);margin-right:5px}.change{font:11px Arial;direction:ltr;text-align:right}.up{color:var(--green)}.down{color:var(--red)}.neutral{color:var(--muted)}.meta{border-top:1px solid #ffffff0d;margin-top:12px;padding-top:9px;display:flex;justify-content:space-between;gap:8px;color:#827b70;font-size:9px}.stale{color:#e5ae59}.empty{color:var(--muted);font-size:15px;margin-top:18px}
+.footer{margin-top:30px;padding:15px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;color:#777168;font-size:10px;line-height:1.9}.error{color:#e5ae59;font-size:11px;margin:12px 0}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:640px){.wrap{padding:18px 13px}.top{align-items:flex-start}.brand h1{font-size:17px}.hero{align-items:flex-start;flex-direction:column}.stamp{text-align:right}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:13px;min-height:138px}.price{font-size:19px}.price.small{font-size:16px}.footer{flex-direction:column}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="mark">MY</div><div><h1>MY MARKET</h1><p>MARKET WATCH · IRAN & GLOBAL</p></div></div><div class="tools"><span class="live"><i class="dot"></i> پایش خودکار</span><button id="refresh">به‌روزرسانی دستی ↻</button></div></header>
+<section class="hero"><div><h2>نمای کلی بازار</h2><p>قیمت‌ها با واحد اصلی منبع نمایش داده می‌شوند؛ زمان هر قیمت جداگانه درج شده است.</p></div><div class="stamp">زمان فعلی: <span id="clock">—</span><br>آخرین دریافت از منبع: <span id="fetched">در انتظار دریافت…</span></div></section>
+<div id="error" class="error"></div>
+<div class="section">بازار ایران · طلا و ارز</div><div class="grid" id="iran"></div>
+<div class="section">فلزات و انرژی جهانی</div><div class="grid" id="global"></div>
+<div class="section">شاخص‌های بازار آمریکا</div><div class="grid" id="indices"></div>
+<footer class="footer"><span>منبع داده: Iran Market Data / TGJU و تأمین‌کنندگان درج‌شده در هر ردیف.</span><span>بازخوانی صفحه هر ۶۰ ثانیه؛ این کار به معنی تازه‌شدن قیمت در منبع نیست.</span></footer>
+</main>
+<script>
+const DATA_URL='https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/latest-toman.json';
+const groups={
+iran:[['GOLD_18K_IRR','طلای ۱۸ عیار','تومان / گرم'],['COIN_EMAMI_IRR','سکه امامی','تومان / عدد'],['USD_IRR_FREE','دلار بازار آزاد','تومان'],['EUR_IRR_FREE','یورو بازار آزاد','تومان'],['AED_IRR_FREE','درهم امارات','تومان'],['CNY_IRR_FREE','یوان چین','تومان']],
+global:[['XAU_USD','اونس جهانی طلا','دلار / اونس'],['SILVER','اونس جهانی نقره','دلار / اونس'],['COPPER','مس جهانی','دلار / واحد منبع'],['BRENT_USD','نفت برنت','دلار / بشکه'],['WTI_USD','نفت WTI','دلار / بشکه']],
+indices:[['NASDAQ_US','نزدک','واحد شاخص'],['DOW_JONES_US','داوجونز','واحد شاخص'],['SP500_US','S&P 500','واحد شاخص']]
+};
+const fmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+function time(v){if(!v)return 'زمان نامشخص';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'})+' تهران'}
+function card(spec,row){const [sym,name,unit]=spec;if(!row||row.price==null)return `<article class="card"><div class="name">${name}</div><div class="symbol">${sym}</div><div class="empty">داده فعلاً در منبع موجود نیست</div></article>`;
+const old=!!row.stale;const pct=Number(row.change_pct);const cls=old?'neutral':pct>0?'up':pct<0?'down':'neutral';const sign=pct>0?'+':'';const value=fmt.format(Number(row.price));const priceClass=value.length>12?'price small':'price';
+return `<article class="card"><div class="name">${name}</div><div class="symbol">${sym}</div><div class="${priceClass}">${value}<span class="unit">${unit}</span></div><div class="change ${cls}">${Number.isFinite(pct)?sign+fmt.format(pct)+'%':'—'} ${old?'· قدیمی':''}</div><div class="meta"><span>${row.source||'منبع نامشخص'}</span><span class="${old?'stale':''}">${time(row.timestamp_tehran||row.timestamp)}</span></div></article>`}
+async function load(){const err=document.getElementById('error');err.textContent='';try{const res=await fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const json=await res.json();const data=json.data||{};const rows=Object.values(data.categories||{}).flat();const map=new Map(rows.map(r=>[r.symbol,r]));for(const [group,specs] of Object.entries(groups))document.getElementById(group).innerHTML=specs.map(s=>card(s,map.get(s[0]))).join('');document.getElementById('fetched').textContent=time(data.generated_at||json.meta?.published_at);document.getElementById('error').textContent='';}catch(e){err.textContent='دریافت اطلاعات ناموفق بود. اتصال را بررسی کنید؛ آخرین داده نمایش‌داده‌شده ممکن است به‌روز نباشد.';console.error(e)}}
+function clock(){document.getElementById('clock').textContent=new Date().toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'medium',timeZone:'Asia/Tehran'})+' تهران'}
+document.getElementById('refresh').addEventListener('click',load);clock();load();setInterval(clock,1000);setInterval(load,60000);
+</script></body></html>
